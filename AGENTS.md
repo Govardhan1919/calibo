@@ -28,3 +28,14 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- **Access control lives in the database.** Every table has row-level security keyed on `has_role()` and the `trainer_batch_ids()` / `student_batch_ids()` helpers; UI role checks only hide controls. Why: a student or trainer must not be able to bypass the screens.
+- **Reads and writes use the browser `supabase` client under RLS** (`src/lib/queries.ts` for lists, `useAct` in `src/hooks/use-act.ts` for writes). Server functions exist only for work needing the admin client or an outside service: account management (`src/lib/users.functions.ts`) and running code (`src/lib/code-runner.functions.ts`). Why: one enforcement point, less code.
+- **Accounts are created by an administrator through `createAccount`**, never by public sign-up; the first admin is created once by `setupFirstAdmin` while no admin exists. Roles are stored only in `user_roles`, one per user.
+- **Signed-in pages live under `src/routes/_authenticated/`** and read the person and role with `useMe()`; admin-only routes also redirect in `beforeLoad`. One route per module, role variants inside it.
+- **Business rules that must hold for every caller are database triggers** (attendance only for students of the batch, stock cannot go negative, submissions immutable except review, feedback targets). Why: they must hold outside the UI too.
+- **Attendance percentage is computed only in `src/lib/attendance.ts`** (present days / marked days) and covered by `src/test/attendance.test.ts`.
+- **Code execution goes through `runCode`**, which forwards to the Wandbox sandbox; nothing is executed on the app server.
+- **Dates are stored as plain `yyyy-MM-dd` and built with `src/lib/format.ts`**; forms validate with zod schemas before any write.
