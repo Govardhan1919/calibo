@@ -15,6 +15,13 @@
       "when": 1796985506475,
       "tag": "0001_batch_attendance_summary",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797051715090,
+      "tag": "0002_announcements_members_only",
+      "breakpoints": true
     }
   ]
 }
